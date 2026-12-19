@@ -71,11 +71,11 @@ export function createOpening({ video, layer, camera, hero, root, openEnd = 0.14
 
     if (landed && ended && !handedOver) {
       handedOver = true;
-      root.classList.add('film-handed-over');
+      layer.classList.add('film-handed-over');
     }
     if (!landed && handedOver) {
       handedOver = false;
-      root.classList.remove('film-handed-over');
+      layer.classList.remove('film-handed-over');
     }
   }
 
