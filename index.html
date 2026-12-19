@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shadows | We Move in Silence</title>
+<meta name="description" content="Shadows is a digital marketing and creative studio. We Move in Silence.">
+
+<!-- PRE-LAUNCH: hidden from search engines until Yassin says اطلقه. -->
+<meta name="robots" content="noindex, nofollow">
+
+<meta name="theme-color" content="#080506">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Cairo:wght@300;400;600;700;800;900&display=swap">
+<link rel="stylesheet" href="css/gallery.css?v=1">
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./js/vendor/three.module.js"
+  }
+}
+</script>
+</head>
+
+<body>
+
+<a class="skip" href="#close">Skip to the end</a>
+
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<!-- Shown only when WebGL is missing or refused: the page must still be a page. -->
+<div id="fallback" hidden>
+  <img src="assets/film/shadows-1-poster.jpg" alt="" aria-hidden="true">
+</div>
+
+<!-- The opening. One real video element, decoded by the browser; the camera
+     opens out of it and hands over to the room at the frame's exact rectangle. -->
+<div class="film" id="film-layer" aria-hidden="true">
+  <video id="film" src="assets/film/shadows-1.mp4" poster="assets/film/shadows-1-poster.jpg"
+         playsinline preload="metadata" muted disablepictureinpicture></video>
+</div>
+<!-- The film is 5.34 MB at 1080p. A phone on mobile data should not have to
+     pull that before the first frame moves, so the same film ships at 720p and
+     480p and the smaller one is chosen on the way in. The desktop path is
+     untouched: wide viewports always get the 1080p master. -->
+<script>
+(function () {
+  var v = document.getElementById('film');
+  if (!v) return;
+  if (!window.matchMedia('(max-width: 820px)').matches) return;
+  var c = navigator.connection || {};
+  var thin = c.saveData === true || /(^|-)2g$|(^|-)3g$/.test(c.effectiveType || '');
+  v.setAttribute('src', thin ? 'assets/film/shadows-1-480.mp4' : 'assets/film/shadows-1-720.mp4');
+  v.load();
+})();
+</script>
+<button class="film__sound" id="film-sound" type="button" hidden aria-label="Sound on">Sound</button>
+
+<div class="scroll-space" aria-hidden="true"></div>
+
+<div class="overlay">
+
+  <header class="bar">
+    <a class="bar__brand" href="#top" aria-label="Shadows — home">
+      <img src="assets/wordmark.webp" alt="Shadows" width="132" height="26">
+    </a>
+    <nav class="bar__nav" aria-label="Main">
+      <a href="#work">Work</a>
+      <a href="#studio">Studio</a>
+      <a href="#close">Contact</a>
+    </nav>
+  </header>
+
+  <div class="rail" aria-hidden="true">
+    <span class="rail__line"><i></i></span>
+    <span class="rail__label">I — THE QUIET WORK</span>
+  </div>
+
+  <div class="beat beat--intro">
+    <p class="eyebrow">Digital marketing &amp; creative studio — Egypt</p>
+    <h1>We Move<br>in Silence</h1>
+    <p class="sub">Photography, film, campaigns, brand identity. Silent work, loud results.</p>
+  </div>
+
+  <div class="contact">
+    <a href="https://wa.me/201277792810" target="_blank" rel="noopener">WhatsApp</a>
+    <a href="mailto:shvdows.co@gmail.com">shvdows.co@gmail.com</a>
+    <a href="https://instagram.com/shvdows.co" target="_blank" rel="noopener">@shvdows.co</a>
+  </div>
+
+  <p class="hint">Scroll to step inside</p>
+
+  <div id="hud" hidden></div>
+</div>
+
+<div id="close" class="close" aria-hidden="true"></div>
+
+<noscript>
+  <div class="noscript">
+    <h2>We Move in Silence</h2>
+    <p>Shadows is a digital marketing and creative studio.
+      <a href="https://wa.me/201277792810">WhatsApp</a> ·
+      <a href="mailto:shvdows.co@gmail.com">shvdows.co@gmail.com</a> ·
+      <a href="https://instagram.com/shvdows.co">@shvdows.co</a></p>
+  </div>
+</noscript>
+
+<script type="module" src="js/gallery/main.js?v=1"></script>
+<script>
+  if (new URLSearchParams(location.search).has('hud')) document.getElementById('hud').hidden = false;
+</script>
+</body>
+</html>
