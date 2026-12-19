@@ -19,7 +19,7 @@ export const CAMERA = {
      stops further back and the lens opens slightly, so both marks stay in the
      frame either side of the hero. The film is smaller in that moment; that is
      the trade, and the desktop path is untouched. */
-  portrait: { fov: 40, endZ: -4.0 },
+  portrait: { fov: 40, endZ: -1.6 },
 };
 
 /* Frames are described by the work config, but their placement lives here. */

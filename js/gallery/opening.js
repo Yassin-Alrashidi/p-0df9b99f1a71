@@ -113,5 +113,30 @@ export function createOpening({ video, layer, camera, hero, root, openEnd = 0.14
     }
   }
 
-  return { layout, start, toggleSound, get time() { return video ? video.currentTime : 0; } };
+  /* How far the room should have opened, judged from the film itself rather
+     than from the scroll. The entry is one move with the film: the room comes
+     out of the film while the film plays, and once the film has landed in its
+     frame the camera keeps drifting in on it, so the camera is never parked
+     while the film is moving. Scroll can always go further; this is a floor. */
+  let lastTrack = 0;
+  function track() {
+    if (!video || !video.duration) return lastTrack;
+    if (video.ended) return lastTrack;          // hold where the film left us
+    const t = video.currentTime / video.duration;
+    if (!(t > 0)) return 0;
+    // first half: the room comes out of the film
+    // second half: the camera keeps travelling in on the frame, so the film
+    // grows on screen while it plays - one move, not a dolly and then a wait
+    const v = t < 0.5
+      ? smooth(0.02, 0.5, t) * openEnd
+      : openEnd + smooth(0.5, 1, t) * 0.52;
+    lastTrack = v;
+    return v;
+  }
+
+  return {
+    layout, start, toggleSound, track,
+    get time() { return video ? video.currentTime : 0; },
+    get progress() { return video && video.duration ? video.currentTime / video.duration : 0; },
+  };
 }

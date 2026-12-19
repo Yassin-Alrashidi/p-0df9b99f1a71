@@ -109,6 +109,7 @@ function boot() {
     renderer.setPixelRatio(quality.dprCap);
     renderer.setSize(window.innerWidth, window.innerHeight, false);
     rig.resize();
+    room.resize?.();
     readScroll();
   });
 
@@ -127,8 +128,12 @@ function boot() {
       current += (target - current) * k;
       if (Math.abs(target - current) < 0.0002) current = target;
     }
-    rig.apply(reduced ? 0 : current);
-    if (opening) opening.layout(reduced ? 1 : current);
+    // the film drives the entry too: while it plays, the camera opens out of
+    // it and keeps tracking in, so the move is never dead under a playing film
+    let p = current;
+    if (opening && !reduced && forcedP === null) p = Math.max(p, opening.track());
+    rig.apply(reduced ? 0 : p);
+    if (opening) opening.layout(reduced ? 1 : p);
 
     const past = current > 0.45;
     if (past !== root.classList.contains('past-intro')) root.classList.toggle('past-intro', past);
@@ -144,7 +149,7 @@ function boot() {
       stats.triangles = renderer.info.render.triangles;
       stats.textures = renderer.info.memory.textures;
       stats.programs = renderer.info.programs?.length ?? 0;
-      window.__galleryStats = { ...stats, progress: +current.toFixed(3) };
+      window.__galleryStats = { ...stats, progress: +p.toFixed(3), scroll: +current.toFixed(3) };
       const hud = document.getElementById('hud');
       if (hud) {
         hud.textContent = `${stats.fps} fps · ${stats.frameMs} ms · ${stats.calls} calls · ${(stats.triangles / 1000).toFixed(1)}k tris · ${stats.tier}`;

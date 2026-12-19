@@ -86,20 +86,40 @@ export function buildRoom(scene, quality) {
   // a pair, one either side of the frame on the same centre line: the wall is
   // symmetrical about the hero, so the mark is too. Same asset, same scale,
   // same tone and same bake for both - they are one decision, not two.
-  const MARK_M = 2.6;                    // metres tall, keeps its own proportions
-  const MARK_U = 0.208;                  // centres at x = +-3.5 m, mirrored about the centre line
+  /* Two sizes, because the two screens need different walls. On a wide screen
+     the pair is large and sits far out. On a phone the view is narrow: at that
+     size the pair would be sliced by the screen edges, so the marks come in
+     closer and smaller, which is the only way both read as whole owls beside
+     the frame without shrinking the film to a postage stamp. */
+  const MARK_WIDE = { meters: 2.6, offset: 3.5 };   // metres, from the centre line
+  const MARK_NARROW = { meters: 1.15, offset: 2.05 };
   const markBase = {
-    image: null, meters: MARK_M, v: 0.50,
+    image: null, v: 0.50,
     pxPerM: { x: 2048 / W, y: 512 / H },
     tone: '#3d2822', deep: '#100a08', edge: '#5a3a2d',
   };
-  const marks = [{ ...markBase, u: 1 - MARK_U }, { ...markBase, u: MARK_U }];
+  const marks = [
+    { ...markBase, meters: MARK_WIDE.meters, u: 0.5 - MARK_WIDE.offset / W },
+    { ...markBase, meters: MARK_WIDE.meters, u: 0.5 + MARK_WIDE.offset / W },
+  ];
   const wallBOpts = { pools: [backPool], tint: '#0c0809', marks };
   const wallBTex = wallTexture(wallBOpts);
   const markImg = new Image();
+  let marksNarrow = null;
+  const applyMarks = () => {
+    const narrow = window.innerWidth / window.innerHeight < 0.85;
+    if (marksNarrow === narrow) return;
+    marksNarrow = narrow;
+    const cfg = narrow ? MARK_NARROW : MARK_WIDE;
+    marks.forEach((m, i) => {
+      m.meters = cfg.meters;
+      m.u = i === 0 ? 0.5 - cfg.offset / W : 0.5 + cfg.offset / W;
+    });
+    if (marks[0].image) repaintWall(wallBTex, wallBOpts);
+  };
   markImg.onload = () => {
     for (const m of marks) m.image = markImg;
-    repaintWall(wallBTex, wallBOpts);
+    applyMarks();
   };
   markImg.src = 'assets/owl-head.webp';
 
@@ -334,5 +354,5 @@ export function buildRoom(scene, quality) {
     });
   }
 
-  return { frames, walls: { wallL, wallR, wallB, wallF, floor, ceiling } };
+  return { frames, resize: applyMarks, walls: { wallL, wallR, wallB, wallF, floor, ceiling } };
 }
